@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Buku | UM Pontianak e-Library</title>
+    <link rel="icon" href="https://unmuhpnk.ac.id/assets/0e7b066a8f62891b03833a057bd30cbfe86a18e7.png" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --nav-bg: #1e1e2d;
+            --accent: #0F172A;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            /* Gradient: Atas Bening (0.2) -> Bawah Putih Solid (100%) */
+            background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 0%, #ffffff 85%, #ffffff 100%), url('https://www.ifump.net/assets/img/bg-masthead.jpg');
+            background-repeat: no-repeat;
+            background-position: top center;
+            /* Gambar hanya setinggi 650px, selebihnya putih */
+            background-size: 100% 600px;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .navbar-custom {
+            background: transparent;
+            padding: 15px 0;
+            box-shadow: none;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: transform 0.3s ease-in-out, background-color 0.3s, padding 0.3s;
+        }
+
+        .card-custom {
+            border: none;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-custom:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .btn-accent:hover {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .badge-stok {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .success-card {
+            border-top: 5px solid #10b981;
+        }
+
+        /* SPLASH SCREEN */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        .splash-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .bounce-icon {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-20px);
+            }
+
+            60% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .text-splash {
+            color: #0C4DA2;
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #searchPublic {
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid #0C4DA2;
+            color: #0C4DA2;
+            border-radius: 50px;
+            font-weight: 500;
+        }
+
+        #searchPublic::placeholder {
+            color: #0C4DA2;
+            opacity: 0.7;
+        }
+
+        #searchPublic:focus {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #0C4DA2;
+            box-shadow: 0 0 0 0.25rem rgba(12, 77, 162, 0.25);
+        }
+
+        /* PROGRESS BAR ANIMATION */
+        .progress-container {
+            width: 200px;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            margin: 15px auto 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #0C4DA2;
+            width: 0%;
+            animation: progress 2s ease-in-out forwards;
+        }
+
+        @keyframes progress {
+            0% {
+                width: 0%;
+            }
+
+            100% {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen">
+        <!-- STEP 1: LOGO KAMPUS -->
+        <div id="splash-1" class="text-center fade-in">
+            <img src="https://unmuhpnk.ac.id/assets/0e7b066a8f62891b03833a057bd30cbfe86a18e7.png" alt="Logo UMP"
+                style="width: 180px; margin-bottom: 20px;">
+        </div>
+
+        <!-- STEP 2: LOGO APLIKASI (Awalnya disembunyikan) -->
+        <div id="splash-2" class="text-center d-none">
+            <i class="bi bi-book-half text-splash bounce-icon" style="font-size: 5rem;"></i>
+            <h1 class="fw-bold text-splash mt-3 tracking-wide">UM Pontianak e-Library</h1>
+            <p class="small" style="color: #0C4DA2;">Memuat koleksi terbaik untuk Anda...</p>
+            <div class="progress-container">
+                <div class="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-custom shadow-sm mb-5">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span class="navbar-brand fw-bold" style="color: #0C4DA2; margin-left: -10px;">
+                <i class="bi bi-book-half me-2"></i> UM Pontianak e-Library
+            </span>
+            <div>
+                <button class="btn border-0" style="color: #0C4DA2;" onclick="focusSearch()" title="Cari Buku">
+                    <i class="bi bi-search" style="font-size: 1.5rem;"></i>
+                </button>
+                <button class="btn border-0" style="color: #0C4DA2; margin-right: -10px;" data-bs-toggle="modal"
+                    data-bs-target="#modalAbout" title="Tentang Aplikasi">
+                    <i class="bi bi-info-circle" style="font-size: 1.8rem;"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mb-5" id="content-area">
+        <div id="catalog-header" class="text-center mb-5" style="padding-top: 180px; padding-bottom: 150px;">
+            <h1 class="fw-bold mb-3" style="color: #0C4DA2;">UM Pontianak e-Library</h1>
+            <p class="mb-4" style="color: #000000;">Temukan Buku yang ingin kamu cari</p>
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="position-relative">
+                        <input type="text" id="searchPublic" class="form-control form-control-lg ps-4 pe-5"
+                            placeholder="Cari judul buku atau penulis..." onkeyup="filterPublic()">
+                        <i class="bi bi-search position-absolute top-50 end-0 translate-middle-y me-3"
+                            style="color: #0C4DA2;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4" id="katalog-list">
+            <div class="text-center text-muted py-5">
+                <div class="spinner-border spinner-border-sm me-2"></div> Memuat katalog...
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalPinjamPublik" tabindex="-1">
+        <div class="modal-dialog shadow-lg">
+            <div class="modal-content border-0 p-3">
+                <div class="modal-header border-0">
+                    <h5 class="fw-bold" style="color: #0F172A;">Form Pengajuan Pinjaman</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info py-2 small">
+                        <i class="bi bi-info-circle me-1"></i> <span id="loanInfo"></span>
+                    </div>
+
+                    <input id="p-book-id" type="hidden">
+                    <input id="p-book-title" type="hidden">
+
+                    <div class="mb-2">
+                        <label class="small fw-bold">Nama Lengkap</label>
+                        <input id="p-name" class="form-control" placeholder="Masukkan nama Anda">
+                    </div>
+                    <div class="mb-2">
+                        <label class="small fw-bold">Alamat Lengkap</label>
+                        <textarea id="p-address" class="form-control" rows="2"
+                            placeholder="Alamat tinggal sekarang"></textarea>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-7">
+                            <label class="small fw-bold">Nomor HP</label>
+                            <input id="p-phone" class="form-control" placeholder="0812xxxx">
+                        </div>
+                        <div class="col-5">
+                            <label class="small fw-bold">Durasi (Hari)</label>
+                            <input id="p-duration" type="number" class="form-control" value="3" max="10" min="1">
+                            <small class="text-danger" style="font-size: 0.65rem;">*Maks 10 Hari</small>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Jaminan</label>
+                        <select id="p-collateral" class="form-select">
+                            <option value="KTP">KTP (Kartu Tanda Penduduk)</option>
+                            <option value="Kartu Pelajar/Mahasiswa">Kartu Pelajar / Mahasiswa</option>
+                            <option value="Kartu Perpustakaan">Kartu Anggota Perpustakaan</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-accent w-100 fw-bold py-2" onclick="submitLoanRequest()">Kirim
+                        Pengajuan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TENTANG -->
+    <div class="modal fade" id="modalAbout" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-0">
+                    <h5 class="fw-bold" style="color: #0F172A;"><i class="bi bi-info-circle me-2"></i>Tentang Aplikasi
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <i class="bi bi-book-half mb-3" style="color: #0F172A; font-size: 3rem;"></i>
+                    <h4 class="fw-bold">UM Pontianak e-Library</h4>
+                    <p class="text-muted">Versi 1.0.0</p>
+                    <hr>
+                    <p class="text-start small">
+                        Website UM Pontianak e-Library adalah sistem Peminjaman buku yang dirancang untuk
+                        memudahkan percarian buku
+                        dan ketika menunjukan bukti peminjaman akan di ambil kan sama penjaga perpustakaan.
+                        <br><br>
+                        <strong>Fitur Utama:</strong><br>
+                        - Katalog Buku Real-time<br>
+                        - Pencarian Digital<br>
+                        - Manajemen Stok Otomatis
+                    </p>
+                    <button class="btn btn-accent w-100 mt-3" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let publicBooks = [];
+
+        // SPLASH SCREEN LOGIC
+        window.addEventListener('load', () => {
+            // Tahap 1: Tampilkan Logo Kampus selama 2 detik
+            setTimeout(() => {
+                const s1 = document.getElementById('splash-1');
+                const s2 = document.getElementById('splash-2');
+
+                // Ganti ke Tahap 2
+                s1.classList.add('d-none');
+                s2.classList.remove('d-none');
+                s2.classList.add('fade-in');
+
+                // Tahap 2: Tampilkan Logo Aplikasi selama 2 detik, lalu masuk web
+                setTimeout(() => {
+                    document.getElementById('splash-screen').classList.add('splash-hidden');
+                }, 2000);
+            }, 2000);
+        });
+
+        // 1. Ambil Katalog dari API
+        async function loadKatalog() {
+            try {
+                const res = await fetch('/api/books');
+                publicBooks = await res.json();
+                renderPublicBooks(publicBooks);
+            } catch (err) {
+                document.getElementById('katalog-list').innerHTML = '<p class="text-center text-danger">Koneksi gagal. Pastikan Server Jalan.</p>';
+            }
+        }
+
+        function renderPublicBooks(data) {
+            const list = document.getElementById('katalog-list');
+
+            if (!data || data.length === 0) {
+                list.innerHTML = '<div class="col-12 text-center text-muted py-5">Buku tidak ditemukan.</div>';
+                return;
+            }
+
+            list.innerHTML = data.map(x => `
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="card card-custom h-100">
+                            <div style="width: 100%; aspect-ratio: 595/882; overflow: hidden; border-radius: 12px 12px 0 0; background: #f0f0f0;">
+                                <img src="${x.image_url || 'https://via.placeholder.com/595x882?text=No+Cover'}" 
+                                     style="width: 100%; height: 100%; object-fit: cover;" alt="${x.title}">
+                            </div>
+                            <div class="p-2 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold m-0 text-truncate" style="font-size: 1rem; max-width: 70%;" title="${x.title}">${x.title}</h5>
+                                <span class="badge badge-stok ${x.stock > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}" style="font-size: 0.65rem; padding: 4px 8px;">
+                                    ${x.stock} Unit
+                                </span>
+                            </div>
+                            <p class="text-muted small mb-3 text-truncate"><i class="bi bi-person-fill me-1"></i> ${x.author}</p>
+                            <button class="btn ${x.stock > 0 ? 'btn-accent' : 'btn-light disabled'} w-100 mt-auto btn-sm"
+                                onclick="openPinjamModal('${x.id}', '${x.title}')">
+                                ${x.stock > 0 ? 'Ajukan Pinjam' : 'Stok Habis'}
+                            </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function filterPublic() {
+            const term = document.getElementById('searchPublic').value.toLowerCase();
+            const filtered = publicBooks.filter(b => b.title.toLowerCase().includes(term) || b.author.toLowerCase().includes(term));
+            renderPublicBooks(filtered);
+        }
+
+        // 2. Buka Modal
+        function openPinjamModal(id, title) {
+            document.getElementById('p-book-id').value = id;
+            document.getElementById('p-book-title').value = title;
+            document.getElementById('loanInfo').innerText = "Buku: " + title;
+            new bootstrap.Modal(document.getElementById('modalPinjamPublik')).show();
+        }
+
+        // 3. Kirim Pengajuan & Tampilkan Tiket Digital
+        async function submitLoanRequest() {
+            const name = document.getElementById('p-name').value;
+            const bookTitle = document.getElementById('p-book-title').value;
+
+            const data = {
+                book_id: document.getElementById('p-book-id').value,
+                borrower: name,
+                address: document.getElementById('p-address').value,
+                phone: document.getElementById('p-phone').value,
+                duration: document.getElementById('p-duration').value,
+                collateral: document.getElementById('p-collateral').value
+            };
+
+            if (!data.borrower || !data.address || !data.phone) {
+                return alert('Lengkapi semua data!');
+            }
+
+            if (data.duration > 10) {
+                return alert('Durasi peminjaman maksimal 10 hari!');
+            }
+
+            const query = new URLSearchParams(data).toString();
+            const r = await fetch('/api/loans/request?' + query, { method: 'POST' });
+
+            if (r.ok) {
+                // Sembunyikan Modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalPinjamPublik'));
+                modal.hide();
+
+                // GANTI TAMPILAN HALAMAN MENJADI TIKET SUKSES
+                document.getElementById('content-area').innerHTML = `
+                    <div class="row justify-content-center mt-3">
+                        <div class="col-md-6">
+                            <div class="card card-custom success-card p-4 shadow-lg text-center">
+                                <i class="bi bi-check-circle-fill text-success mb-3" style="font-size: 4rem;"></i>
+                                <h2 class="fw-bold">PENGAJUAN BERHASIL</h2>
+                                <p class="text-muted small">ID Pengajuan: #${Math.floor(Math.random() * 9000) + 1000}</p>
+                                <hr>
+                                <div class="text-start p-3 bg-light rounded mb-4">
+                                    <p class="mb-1 small text-muted text-uppercase fw-bold">Peminjam:</p>
+                                    <p class="h5 fw-bold mb-3 text-dark">${name}</p>
+                                    <p class="mb-1 small text-muted text-uppercase fw-bold">Buku:</p>
+                                    <p class="h5 fw-bold text-primary">${bookTitle}</p>
+                                    <p class="mb-1 small text-muted text-uppercase fw-bold mt-2">Jaminan:</p>
+                                    <p class="h6 text-dark">${data.collateral}</p>
+                                </div>
+                                <div class="alert alert-warning border-0">
+                                    <h6 class="fw-bold"><i class="bi bi-person-badge-fill me-2"></i>INSTRUKSI ADMIN:</h6>
+                                    <p class="small mb-0">Tunjukkan layar HP ini ke <strong>Petugas Perpustakaan</strong> untuk melakukan konfirmasi (ACC) dan pengambilan buku.</p>
+                                </div>
+                                <button onclick="location.reload()" class="btn btn-outline-secondary btn-sm mt-3">Kembali ke Katalog</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const err = await r.json().catch(() => ({}));
+                alert('Gagal: ' + (err.detail || 'Terjadi kesalahan sistem (Cek apakah Database sudah di-reset?).'));
+            }
+        }
+
+        // Jalankan saat startup
+        loadKatalog();
+
+        // FUNGSI UNTUK FOKUS KE PENCARIAN DARI NAVBAR
+        function focusSearch() {
+            const searchInput = document.getElementById('searchPublic');
+            searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => {
+                searchInput.focus();
+            }, 400); // Delay agar smooth scroll selesai dulu
+        }
+
+        // MARQUEE TITLE (JUDUL BERJALAN)
+        let docTitle = document.title + "   ";
+        function scrollTitle() {
+            docTitle = docTitle.substring(1) + docTitle.substring(0, 1);
+            document.title = docTitle;
+            setTimeout(scrollTitle, 200);
+        }
+        scrollTitle();
+
+        // EFEK PARALAKS PADA HEADER
+        window.addEventListener('scroll', function () {
+            const header = document.getElementById('catalog-header');
+            const scrollPosition = window.pageYOffset;
+
+            // Gerakkan header ke atas dengan kecepatan setengah dari kecepatan scroll
+            header.style.transform = 'translateY(' + scrollPosition * 0.5 + 'px)';
+            // Buat header memudar saat di-scroll
+            header.style.opacity = 1 - (scrollPosition / 300);
+        });
+
+        // LOGIKA NAVBAR HIDE ON SCROLL
+        let lastScrollTop = 0;
+        const navbar = document.querySelector('.navbar-custom');
+
+        window.addEventListener('scroll', function() {
+            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            // 1. Logika Hide/Show (Hilang saat scroll ke bawah, Muncul saat scroll ke atas)
+            if (scrollTop > lastScrollTop && scrollTop > 100) {
+                navbar.style.transform = 'translateY(-100%)'; 
+            } else {
+                navbar.style.transform = 'translateY(0)';
+            }
+
+            // 2. Logika Background (Agar tulisan jelas saat di-scroll)
+            if (scrollTop > 50) {
+                navbar.style.backgroundColor = 'rgba(255, 255, 255, 0.95)';
+                navbar.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
+                navbar.style.padding = '10px 0';
+            } else {
+                navbar.style.backgroundColor = 'transparent';
+                navbar.style.boxShadow = 'none';
+                navbar.style.padding = '15px 0';
+            }
+            
+            lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+        });
+    </script>
+</body>
+
+</html>

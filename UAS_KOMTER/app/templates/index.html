@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UM Pontianak e-Library | Dashboard Admin</title>
+    <link rel="icon" href="https://unmuhpnk.ac.id/assets/0e7b066a8f62891b03833a057bd30cbfe86a18e7.png" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --sidebar-bg: rgba(15, 23, 42, 0.6);
+            /* Slate 900 */
+            --primary: #0C4DA2;
+            /* Royal Blue */
+            --bg-main: #ffffff;
+            --text-main: #334155;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Background Image Gedung UMP dengan Overlay Putih Transparan (Sama seperti Public) */
+            background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 0%, #ffffff 85%, #ffffff 100%), url('https://www.ifump.net/assets/img/bg-masthead.jpg');
+            background-repeat: no-repeat;
+            background-position: top center;
+            background-size: 100% 600px;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .sidebar {
+            height: 100vh;
+            width: 260px;
+            position: fixed;
+            background: transparent;
+            color: var(--primary);
+            padding: 30px 20px;
+            z-index: 100;
+            box-shadow: none;
+            backdrop-filter: none;
+            border-right: none;
+            transform: translateX(-100%);
+            /* Sembunyikan di kiri layar awalnya */
+            transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+            /* Efek transisi halus */
+        }
+
+        .content {
+            margin-left: 260px;
+            padding: 50px;
+            min-height: 100vh;
+        }
+
+        /* Class untuk memunculkan sidebar */
+        .sidebar.visible {
+            transform: translateX(0);
+        }
+
+        .nav-link {
+            color: #64748b;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin: 8px 0;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(12, 77, 162, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            border-left: none;
+        }
+
+        .card-custom {
+            border: none;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+
+        .btn-accent {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+        }
+
+        .btn-accent:hover {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .table-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* SPLASH SCREEN */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        .splash-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .bounce-icon {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-20px);
+            }
+
+            60% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* PROGRESS BAR ANIMATION */
+        .progress-container {
+            width: 200px;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            margin: 15px auto 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            animation: progress 2s ease-in-out forwards;
+        }
+
+        @keyframes progress {
+            0% {
+                width: 0%;
+            }
+
+            100% {
+                width: 100%;
+            }
+        }
+
+        /* Override Bootstrap text-primary to match our theme */
+        .text-primary {
+            color: var(--primary) !important;
+        }
+
+        /* ANIMASI BERKEDIP UNTUK BARIS MENUNGGU ACC */
+        @keyframes pulse-warning {
+            0% {
+                background-color: rgba(255, 193, 7, 0.05);
+            }
+
+            50% {
+                background-color: rgba(255, 193, 7, 0.25);
+            }
+
+            100% {
+                background-color: rgba(255, 193, 7, 0.05);
+            }
+        }
+
+        .row-pulse {
+            animation: pulse-warning 2s infinite ease-in-out;
+        }
+    </style>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+
+<body>
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen">
+        <!-- STEP 1: LOGO KAMPUS -->
+        <div id="splash-1" class="text-center fade-in">
+            <img src="https://unmuhpnk.ac.id/assets/0e7b066a8f62891b03833a057bd30cbfe86a18e7.png" alt="Logo UMP"
+                style="width: 180px; margin-bottom: 20px;">
+        </div>
+
+        <!-- STEP 2: LOGO APLIKASI (Awalnya disembunyikan) -->
+        <div id="splash-2" class="text-center d-none">
+            <i class="bi bi-book-half text-primary bounce-icon" style="font-size: 5rem;"></i>
+            <h1 class="fw-bold text-primary mt-3 tracking-wide">UM Pontianak e-Library</h1>
+            <p class="small text-primary">Memuat Dashboard Admin...</p>
+            <div class="progress-container">
+                <div class="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>if (!localStorage.getItem('auth')) window.location.href = '/login';</script>
+
+    <div class="sidebar">
+        <h5 class="fw-bold mb-4 text-start text-primary mt-3">UM Pontianak<br>e-Library</h5>
+        <hr class="text-secondary">
+        <a class="nav-link active" id="link-books" onclick="show('books')"><i class="bi bi-book me-3"></i> Koleksi
+            Buku</a>
+        <a class="nav-link" id="link-loans" onclick="show('loans')"><i class="bi bi-arrow-repeat me-3"></i> Peminjaman &
+            ACC</a>
+        <a class="nav-link" id="link-admins" onclick="show('admins')"><i class="bi bi-shield-lock me-3"></i> Akun </a>
+        <div style="position: absolute; bottom: 90px; width: 200px;" class="ps-3">
+            <div id="clock-time" class="h4 fw-bold text-primary mb-0"></div>
+            <div id="clock-date" class="small text-secondary fw-bold" style="font-size: 0.75rem;"></div>
+        </div>
+        <div style="position: absolute; bottom: 30px; width: 200px;">
+            <a class="nav-link text-danger" onclick="localStorage.clear(); location.reload();">
+                <i class="bi bi-power me-3"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- STATISTIK DASHBOARD -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card card-custom p-3 border-start border-4 border-primary">
+                    <small class="text-muted fw-bold text-uppercase">Total Koleksi</small>
+                    <h2 class="fw-bold m-0" id="stat-books">0</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-custom p-3 border-start border-4 border-warning">
+                    <small class="text-muted fw-bold text-uppercase">Menunggu ACC</small>
+                    <h2 class="fw-bold m-0 text-warning" id="stat-pending">0</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-custom p-3 border-start border-4 border-success">
+                    <small class="text-muted fw-bold text-uppercase">Sedang Dipinjam</small>
+                    <h2 class="fw-bold m-0 text-success" id="stat-active">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-books">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0"> BUKU-BUKU </h4>
+                <button class="btn btn-accent px-4 shadow-sm" onclick="openAddBook()">+ Buku Baru</button>
+            </div>
+            <!-- SEARCH BAR -->
+            <div class="mb-3">
+                <input type="text" id="searchBookInput" class="form-control"
+                    placeholder="Cari judul buku atau penulis..." onkeyup="filterBooks()">
+            </div>
+            <div class="card card-custom">
+                <table class="table align-middle">
+                    <thead class="text-muted small text-uppercase">
+                        <tr>
+                            <th style="width: 80px;">Cover</th>
+                            <th>Judul & Penulis</th>
+                            <th>Stok</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbooks"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="section-loans" style="display:none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0">Transaksi Peminjaman</h4>
+                <button class="btn btn-accent px-4 shadow-sm" onclick="openManualLoan()">+ Input Manual</button>
+            </div>
+
+            <div class="card card-custom mb-4 border-start border-warning border-4">
+                <span class="table-title text-warning"><i class="bi bi-hourglass-split me-1"></i> Menunggu Persetujuan
+                    (ACC)</span>
+                <table class="table align-middle">
+                    <thead class="text-muted small text-uppercase">
+                        <tr>
+                            <th>Peminjam</th>
+                            <th>Buku</th>
+                            <th>Jaminan & Kontak</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="t-pending"></tbody>
+                </table>
+            </div>
+
+            <div class="card card-custom">
+                <span class="table-title text-success"><i class="bi bi-check-circle me-1"></i> Peminjaman Aktif</span>
+                <table class="table align-middle">
+                    <thead class="text-muted small text-uppercase">
+                        <tr>
+                            <th>Peminjam</th>
+                            <th>Buku</th>
+                            <th>Durasi & Jaminan</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="t-active"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="section-admins" style="display:none">
+            <h4 class="fw-bold mb-4">Akun</h4>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card card-custom">
+                        <h6 class="fw-bold mb-3 text-primary">Tambah Admin Baru</h6>
+                        <form onsubmit="addAdmin(event)">
+                            <div class="mb-2">
+                                <label class="small fw-bold">Username</label>
+                                <input id="auser" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="small fw-bold">Password</label>
+                                <input id="apass" type="password" class="form-control" required>
+                            </div>
+                            <button class="btn btn-dark w-100 fw-bold">Daftarkan Admin</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card card-custom">
+                        <table class="table align-middle">
+                            <tbody id="tadmins"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalBuku" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 p-3 shadow">
+                <div class="modal-header border-0">
+                    <h5 class="fw-bold" id="mTitle">Form Buku</h5>
+                </div>
+                <div class="modal-body">
+                    <input id="bid" type="hidden">
+                    <div class="mb-3"><input id="btitle" class="form-control" placeholder="Judul Buku" required></div>
+                    <div class="mb-3"><input id="bauthor" class="form-control" placeholder="Penulis" required></div>
+                    <div class="mb-3"><input id="bstock" type="number" class="form-control" placeholder="Jumlah Stok"
+                            required></div>
+                    <div class="mb-3">
+                        <label class="small fw-bold mb-1">Upload Cover (Opsional)</label>
+                        <input id="bfile" type="file" class="form-control" accept="image/*">
+                    </div>
+                    <button class="btn btn-accent w-100 fw-bold py-2" onclick="saveBook()">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INPUT MANUAL -->
+    <div class="modal fade" id="modalManualLoan" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 p-3 shadow">
+                <div class="modal-header border-0">
+                    <h5 class="fw-bold">Input Peminjaman Manual</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="small fw-bold">Pilih Buku</label>
+                        <input type="text" id="ml-search" class="form-control mb-2"
+                            placeholder="Ketik judul atau penulis..." onkeyup="filterManualLoanBooks()">
+                        <select id="ml-book" class="form-select" size="5"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Nama Peminjam</label>
+                        <input id="ml-name" class="form-control" placeholder="Nama Lengkap">
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Alamat</label>
+                        <input id="ml-address" class="form-control" placeholder="Alamat">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="small fw-bold">No HP</label>
+                            <input id="ml-phone" class="form-control" placeholder="08xxx">
+                        </div>
+                        <div class="col-6">
+                            <label class="small fw-bold">Durasi (Hari)</label>
+                            <input id="ml-duration" type="number" class="form-control" value="3">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Jaminan</label>
+                        <select id="ml-collateral" class="form-select">
+                            <option value="KTP">KTP</option>
+                            <option value="Kartu Pelajar/Mahasiswa">Kartu Pelajar/Mhs</option>
+                            <option value="Kartu Perpustakaan">Kartu Perpus</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-accent w-100 fw-bold py-2" onclick="saveManualLoan()">Simpan Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function show(id) {
+            ['books', 'loans', 'admins'].forEach(s => document.getElementById('section-' + s).style.display = s == id ? 'block' : 'none');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById('link-' + id).classList.add('active');
+            load();
+        }
+
+        let allBooks = []; // Simpan data buku untuk fitur search
+
+        // SPLASH SCREEN LOGIC
+        window.addEventListener('load', () => {
+            // Tahap 1: Tampilkan Logo Kampus selama 2 detik
+            setTimeout(() => {
+                const s1 = document.getElementById('splash-1');
+                const s2 = document.getElementById('splash-2');
+
+                // Ganti ke Tahap 2
+                s1.classList.add('d-none');
+                s2.classList.remove('d-none');
+                s2.classList.add('fade-in');
+
+                // Tahap 2: Tampilkan Logo Aplikasi selama 2 detik, lalu masuk web
+                setTimeout(() => {
+                    document.getElementById('splash-screen').classList.add('splash-hidden');
+                    document.querySelector('.sidebar').classList.add('visible'); // Munculkan sidebar
+                }, 2000);
+            }, 2000);
+        });
+
+        async function load() {
+            // Gunakan try-catch agar jika satu error, yang lain tetap jalan
+            try {
+                // Load Stats
+                const stats = await (await fetch('/api/stats')).json();
+                document.getElementById('stat-books').innerText = stats.books;
+                document.getElementById('stat-pending').innerText = stats.loans_pending;
+                document.getElementById('stat-active').innerText = stats.loans_active;
+            } catch (e) { console.log("Stats Error:", e); }
+
+            try {
+                // Load Books
+                allBooks = await (await fetch('/api/books')).json();
+                renderBooks(allBooks);
+            } catch (e) { console.log("Books Error:", e); }
+
+            try {
+                // Load Loans (Pending & Active)
+                const loans = await (await fetch('/api/loans')).json();
+                const tPending = document.getElementById('t-pending');
+                const tActive = document.getElementById('t-active');
+                tPending.innerHTML = '';
+                tActive.innerHTML = '';
+
+                loans.forEach(x => {
+                    if (!x.is_approved) {
+                        tPending.innerHTML += `<tr class="row-pulse">
+                        <td class="fw-bold">${x.borrower}</td>
+                        <td>${x.title}</td>
+                        <td>
+                            <small class="fw-bold text-primary"><i class="bi bi-card-heading"></i> ${x.collateral || '-'}</small><br>
+                            <small>${x.phone}<br><span class="text-muted">${x.address}</span></small>
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-success px-3 me-1" onclick="accLoan(${x.id})">ACC</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="delLoan(${x.id}, 'Tolak pengajuan ini?')">Tolak</button>
+                        </td>
+                    </tr>`;
+                    } else {
+                        tActive.innerHTML += `<tr>
+                        <td class="fw-bold text-primary">${x.borrower}</td>
+                        <td>${x.title}</td>
+                        <td>
+                            <span class="badge bg-light text-dark border mb-1">${x.duration} Hari</span><br>
+                            <small class="text-muted" style="font-size:0.7rem">Jaminan: ${x.collateral || '-'}</small>
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-success px-3" onclick="delLoan(${x.id}, 'Selesaikan peminjaman?')"><i class="bi bi-check2-circle me-1"></i> Selesai</button>
+                        </td>
+                    </tr>`;
+                    }
+                });
+            } catch (e) { console.log("Loans Error:", e); }
+
+            try {
+                // Load Admins
+                const a = await (await fetch('/api/admins')).json();
+                document.getElementById('tadmins').innerHTML = a.map(x => `<tr><td><i class="bi bi-person-circle me-2"></i> ${x.username}</td><td class="text-end">
+                    <button class="btn btn-sm text-danger border-0" onclick="delAdmin(${x.id})"><i class="bi bi-trash"></i></button>
+                </td></tr>`).join('');
+            } catch (e) { console.log("Admins Error:", e); }
+        }
+
+        function renderBooks(data) {
+            document.getElementById('tbooks').innerHTML = data.map(x => {
+                // Escape tanda kutip agar tidak merusak HTML onclick
+                const safeTitle = x.title.replace(/'/g, "\\'");
+                const safeAuthor = x.author.replace(/'/g, "\\'");
+                // Gunakan gambar default jika tidak ada
+                const imgUrl = x.image_url || 'https://via.placeholder.com/150x200?text=No+Cover';
+
+                return `<tr>
+                <td><img src="${imgUrl}" class="rounded shadow-sm" style="width: 50px; height: 70px; object-fit: cover;"></td>
+                <td><div class="fw-bold">${x.title}</div><div class="small text-muted">${x.author}</div></td>
+                <td><span class="badge ${x.stock > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} rounded-pill">${x.stock} Unit</span></td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-light border me-1" onclick="editBook(${x.id},'${safeTitle}','${safeAuthor}',${x.stock})"><i class="bi bi-pencil"></i></button>
+                    <button class="btn btn-sm btn-light border text-danger" onclick="delBook(${x.id})"><i class="bi bi-trash"></i></button>
+                </td></tr>`;
+            }).join('');
+        }
+
+        function filterBooks() {
+            const term = document.getElementById('searchBookInput').value.toLowerCase();
+            const filtered = allBooks.filter(b => b.title.toLowerCase().includes(term) || b.author.toLowerCase().includes(term));
+            renderBooks(filtered);
+        }
+
+        // FUNGSI BARU: ACC PINJAMAN
+        async function accLoan(id) {
+            const r = await fetch(`/api/loans/approve/${id}`, { method: 'PUT' });
+            if (r.ok) { load(); } else { alert('Gagal ACC! Stok mungkin habis.'); }
+        }
+
+        // FUNGSI BARU: TOLAK / SELESAI
+        async function delLoan(id, msg) {
+            if (confirm(msg)) {
+                await fetch('/api/loans/' + id, { method: 'DELETE' });
+                load();
+            }
+        }
+
+        // Fungsi bawaan sebelumnya
+        function openAddBook() {
+            document.getElementById('bid').value = '';
+            document.getElementById('btitle').value = '';
+            document.getElementById('bauthor').value = '';
+            document.getElementById('bstock').value = '';
+            document.getElementById('bfile').value = ''; // Reset file input
+            document.getElementById('mTitle').innerText = 'Tambah Buku Baru';
+            new bootstrap.Modal(document.getElementById('modalBuku')).show();
+        }
+
+        function editBook(id, t, a, s) {
+            document.getElementById('bid').value = id;
+            document.getElementById('btitle').value = t;
+            document.getElementById('bauthor').value = a;
+            document.getElementById('bstock').value = s;
+            document.getElementById('bfile').value = ''; // Reset file input
+            document.getElementById('mTitle').innerText = 'Edit Data Buku';
+            new bootstrap.Modal(document.getElementById('modalBuku')).show();
+        }
+
+        async function saveBook() {
+            const id = document.getElementById('bid').value;
+
+            // Gunakan FormData untuk kirim file
+            const formData = new FormData();
+            formData.append('title', document.getElementById('btitle').value);
+            formData.append('author', document.getElementById('bauthor').value);
+            formData.append('stock', document.getElementById('bstock').value);
+
+            const fileInput = document.getElementById('bfile');
+            if (fileInput.files[0]) {
+                formData.append('file', fileInput.files[0]);
+            }
+
+            const url = id ? `/api/books/${id}` : `/api/books`;
+            // Method PUT atau POST dengan body FormData
+            await fetch(url, { method: id ? 'PUT' : 'POST', body: formData });
+
+            load(); bootstrap.Modal.getInstance(document.getElementById('modalBuku')).hide();
+        }
+
+        // FUNGSI INPUT MANUAL
+        function openManualLoan() {
+            document.getElementById('ml-search').value = '';
+            filterManualLoanBooks();
+            new bootstrap.Modal(document.getElementById('modalManualLoan')).show();
+        }
+
+        function filterManualLoanBooks() {
+            const term = document.getElementById('ml-search').value.toLowerCase();
+            const sel = document.getElementById('ml-book');
+            sel.innerHTML = '';
+            allBooks.forEach(b => {
+                if (b.stock > 0 && (b.title.toLowerCase().includes(term) || b.author.toLowerCase().includes(term))) {
+                    sel.innerHTML += `<option value="${b.id}">${b.title} - ${b.author} (Sisa: ${b.stock})</option>`;
+                }
+            });
+            if (sel.innerHTML === '') sel.innerHTML = '<option disabled>Buku tidak ditemukan</option>';
+        }
+
+        async function saveManualLoan() {
+            const data = {
+                book_id: document.getElementById('ml-book').value,
+                borrower: document.getElementById('ml-name').value,
+                address: document.getElementById('ml-address').value,
+                phone: document.getElementById('ml-phone').value,
+                duration: document.getElementById('ml-duration').value,
+                collateral: document.getElementById('ml-collateral').value
+            };
+
+            if (!data.book_id || !data.borrower) return alert("Data belum lengkap!");
+
+            const query = new URLSearchParams(data).toString();
+            const r = await fetch('/api/loans/manual?' + query, { method: 'POST' });
+
+            if (r.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('modalManualLoan')).hide();
+                load();
+                alert("Peminjaman berhasil ditambahkan!");
+            } else {
+                const err = await r.json();
+                alert("Gagal: " + err.detail);
+            }
+        }
+
+        async function delBook(id) { if (confirm('Hapus koleksi buku ini?')) { await fetch('/api/books/' + id, { method: 'DELETE' }); load(); } }
+        async function delAdmin(id) { if (confirm('Hapus akses admin ini?')) { await fetch('/api/admins/' + id, { method: 'DELETE' }); load(); } }
+        async function addAdmin(e) {
+            e.preventDefault();
+            const f = new FormData(); f.append('username', document.getElementById('auser').value); f.append('password', document.getElementById('apass').value);
+            await fetch('/api/admins', { method: 'POST', body: f }); load(); e.target.reset();
+        }
+
+        // JAM DIGITAL REAL-TIME
+        function updateClock() {
+            const now = new Date();
+            // Format Waktu: 14:30:05 (Ganti titik jadi titik dua biar keren)
+            const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
+            // Format Tanggal: Senin, 1 Januari 2024
+            const date = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('clock-time').innerText = time;
+            document.getElementById('clock-date').innerText = date;
+        }
+        setInterval(updateClock, 1000);
+        updateClock(); // Jalankan langsung saat load
+
+        load();
+
+        // MARQUEE TITLE (JUDUL BERJALAN)
+        let docTitle = document.title + "   ";
+        function scrollTitle() {
+            docTitle = docTitle.substring(1) + docTitle.substring(0, 1);
+            document.title = docTitle;
+            setTimeout(scrollTitle, 200);
+        }
+        scrollTitle();
+    </script>
+</body>
+
+</html>

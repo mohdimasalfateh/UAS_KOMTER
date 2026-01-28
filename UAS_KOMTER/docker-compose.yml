@@ -1,0 +1,73 @@
+services:
+  # Database PostgreSQL
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password_kamu
+      POSTGRES_DB: uas_komter
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/dataSS
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d uas_komter" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Aplikasi FastAPI
+  web:
+    build: .
+    container_name: fastapi_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://postgres:password_kamu@db:5432/uas_komter
+    # Perintah di bawah ini memastikan aplikasi menunggu DB benar-benar siap
+    command: sh -c "sleep 5 && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+  # Layanan Auto Backup (Tambahan)
+  backup:
+    image: postgres:15
+    container_name: postgres_backup
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backups:/backups
+    environment:
+      PGPASSWORD: password_kamu
+    # Script: Tunggu 1 menit awal, lalu backup, lalu ulangi setiap 24 jam (86400 detik)
+    command: >
+      sh -c "mkdir -p /backups && while true; do sleep 60; pg_dump -h db -U postgres -d uas_komter > /backups/backup_auto_$$(date +%Y%m%d_%H%M%S).sql; echo 'Backup Auto Berhasil'; sleep 86400; done"
+
+  # Layanan Adminer (Interface Database Web seperti phpMyAdmin)
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - "8080:8080"
+
+  # Layanan Ngrok (Agar website bisa diakses online/publik)
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: unless-stopped
+    # Menghubungkan ke service 'web' di port 8000
+    command: http web:8000
+    environment:
+      # Daftar di ngrok.com untuk dapat token gratis, lalu tempel di bawah ini
+      NGROK_AUTHTOKEN: "38sATk25CsNAHcXS9MZmnAWTpeW_7hfnnMEUbnSEYQCRq7MY2"
+    ports:
+      - "4040:4040"
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
